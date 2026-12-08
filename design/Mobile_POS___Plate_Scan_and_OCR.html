@@ -1,0 +1,334 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mobile POS — Plate Scan and OCR | Warden Technology</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="0292de1f46e90a86===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-blue': '#1267B5',
+        'brand-green': '#159B68',
+        'primary': '#1267B5',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#D4E3FF',
+        'on-primary-container': '#001C39',
+        'secondary': '#159B68',
+        'on-secondary': '#002112',
+        'secondary-accessible': '#006C46',
+        'on-secondary-accessible': '#FFFFFF',
+        'secondary-container': '#BFFFD9',
+        'on-secondary-container': '#002112',
+        'surface-canvas': '#F4F7FA',
+        'surface': '#FFFFFF',
+        'on-surface': '#0B1C30',
+        'surface-subtle': '#EAF1FF',
+        'on-surface-subtle': '#213145',
+        'on-surface-variant': '#38485D',
+        'outline': '#68788F',
+        'outline-variant': '#DDE2EF',
+        'success': '#006C46',
+        'on-success': '#FFFFFF',
+        'success-container': '#BFFFD9',
+        'on-success-container': '#002112',
+        'warning': '#904D00',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFDCC3',
+        'on-warning-container': '#2F1500',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#410002',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+      },
+      fontFamily: {
+        'display': ['"Mulish"', 'sans-serif'],
+        'headline': ['"Mulish"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '800' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Mulish:wght@600;700;800&amp;family=Spline+Sans+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-surface-canvas text-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-surface-canvas max-w-[430px] mx-auto relative pb-[84px]">
+
+    <!-- Top Officer & Connectivity Header (Shell Parity) -->
+    <header class="sticky top-0 z-20 bg-primary text-on-primary px-lg py-md shadow-[0_2px_8px_rgba(11,28,48,0.08)]">
+      <div class="flex items-center justify-between gap-md">
+        <div class="flex items-center gap-md min-w-0">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrDT1hC0f9XXFfvIQOWngnN0NfQe4LhpBL3qwFgSwGjp2jg6LBq8eOECUgjMpPI0WcFOK-hCTBlmd7sihr9S-HAC1PrIgkXaGEhxbwhUXStnw5MYE6Lzbrui96zH2pynL78QQ7KAxjqx6inG1dppePX2mzGzC3XjEkzu2SpPRX9km1jiWKH55_tJBYPoppzjTp_nuexAOgL8WKAl453do2ld-irI9IYr2ZT-mYvwJTuOBMqZlv0-LejD" alt="Officer Kwame Mensah" class="w-10 h-10 rounded-full object-cover border border-on-primary/30 shrink-0" data-stitch-original-src="6157643830f3213d===../../images/officer_kwame.jpg">
+          <div class="min-w-0">
+            <div class="flex items-center gap-sm">
+              <span class="font-headline text-headline-sm text-on-primary truncate" data-design-text-token="headline-sm">Ofc. Kwame Mensah</span>
+            </div>
+            <p class="font-body text-label-sm text-on-primary/85 truncate" data-design-text-token="label-sm">
+              ID: WT-4092 · Accra Metro Assembly
+            </p>
+          </div>
+        </div>
+
+        <button id="sync-status-btn" type="button" class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-surface text-on-surface font-label text-label-sm shrink-0" aria-label="Connection status: Online and synced">
+          <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" role="status" aria-label="Online" class="inline-block w-2 h-2 rounded-full bg-secondary"></span>
+          <span data-design-text-token="label-sm">Online</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Plate Scan & OCR Workspace -->
+    <main class="flex-1 px-lg py-lg flex flex-col gap-lg">
+
+      <!-- Page Heading -->
+      <div class="flex items-center justify-between gap-sm">
+        <div>
+          <h1 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Plate Scan &amp; OCR</h1>
+          <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Simulated camera OCR &amp; vehicle lookup</p>
+        </div>
+        <!-- COMPONENT: badge-success -->
+        <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm shrink-0">
+          <span class="material-symbols-outlined text-label-sm" aria-hidden="true">check_circle</span>
+          <span data-design-text-token="label-sm">98% Match</span>
+        </span>
+      </div>
+
+      <!-- Simulated Camera Viewfinder Card -->
+      <section aria-label="Camera OCR Viewfinder" class="bg-surface rounded-md border border-outline-variant overflow-hidden shadow-[0_2px_8px_rgba(11,28,48,0.05)]">
+        <div class="relative aspect-video bg-on-surface overflow-hidden">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrAWy5JbbN4gr_Xo0fku3EcRkqfvKmwSqTg8DvYmkbieb5ozFHUs63xCM8lXZQLYArHMv-tepcB5X3Z5L8TbZPUMcbufv1e4DmAKQPo2a4Un0WSBL27Ij3wK71w-N36YPpOJMrXeH_34dF_dRHZLvvHcSSFYL9v1ndPOipgitfhHGZltkm-gR5g9HJVjt0upM4aaFQQpePhM-6FuPiFSImnBNeiktVmwg-UyK67SQAi4RHpe0-sEPZ37Gi2hwQ" alt="Vehicle rear license plate in camera viewfinder" class="w-full h-full object-cover" data-stitch-original-src="4da792ead0af693a===../../images/scanned_plate_car.jpg">
+          <!-- Scrim for top viewfinder controls -->
+          <div class="absolute inset-0 bg-gradient-to-b from-on-surface/60 via-transparent to-on-surface/70 pointer-events-none"></div>
+
+          <!-- Top Viewfinder Pill -->
+          <div class="absolute top-md left-md right-md flex items-center justify-between">
+            <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-on-surface/80 text-surface font-label text-label-sm">
+              <span class="material-symbols-outlined text-label-sm text-secondary" aria-hidden="true">photo_camera</span>
+              <span data-design-text-token="label-sm">Simulated OCR</span>
+            </span>
+            <button type="button" aria-label="Toggle camera flash" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-on-surface/80 text-surface hover:bg-on-surface">
+              <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">flash_on</span>
+            </button>
+          </div>
+
+          <!-- Center OCR Targeting Frame -->
+          <div class="absolute inset-x-2xl top-1/2 -translate-y-1/2 h-14 border-2 border-secondary rounded bg-secondary/10 flex items-center justify-center pointer-events-none">
+            <span class="font-mono text-mono-md text-surface bg-on-surface/80 px-md py-xs rounded" data-design-text-token="mono-md" id="overlay-plate">GR-4821-24</span>
+          </div>
+        </div>
+
+        <div class="p-md flex items-center justify-between gap-md bg-surface">
+          <!-- COMPONENT: button-with-icon -->
+          <button id="rescan-btn" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="flex-1 inline-flex items-center justify-center gap-sm min-h-12 px-md py-sm rounded bg-primary text-on-primary font-label text-label-lg hover:opacity-95">
+            <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">qr_code_scanner</span>
+            <span data-design-text-token="label-lg">Capture Plate</span>
+          </button>
+
+          <!-- COMPONENT: button-outline -->
+          <button data-component-id="button-outline" data-component-type="button" data-component-variant="tertiary" type="button" class="inline-flex items-center justify-center gap-xs min-h-12 px-md py-sm rounded bg-surface text-primary border border-outline-variant font-label text-label-lg hover:bg-surface-subtle">
+            <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">add_a_photo</span>
+            <span data-design-text-token="label-lg">Add Photo</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Extracted Plate & Manual Correction -->
+      <section aria-labelledby="ocr-result-heading" class="bg-surface rounded-md border border-outline-variant p-lg flex flex-col gap-md">
+        <div class="flex items-center justify-between">
+          <h2 id="ocr-result-heading" class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Extracted Plate Number</h2>
+          <span class="font-label text-label-sm text-primary" data-design-text-token="label-sm">Editable</span>
+        </div>
+
+        <!-- COMPONENT: input-field-text -->
+        <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-xs">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Vehicle Registration Number</span>
+          <div class="flex items-center gap-sm">
+            <input id="plate-input" type="text" value="GR-4821-24" aria-describedby="plate-hint" class="flex-1 min-h-12 px-md py-sm rounded bg-surface-canvas text-on-surface border border-outline-variant font-mono text-mono-md uppercase focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
+            <button id="save-plate-btn" type="button" class="min-h-12 px-lg py-sm rounded bg-secondary-accessible text-on-secondary-accessible font-label text-label-lg hover:opacity-95 shrink-0">
+              <span data-design-text-token="label-lg">Verify</span>
+            </button>
+          </div>
+          <span id="plate-hint" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Correct any OCR character before saving or issuing a ticket</span>
+        </label>
+      </section>
+
+      <!-- Authorized Vehicle Registration Details -->
+      <section aria-labelledby="vehicle-details-heading" class="bg-surface rounded-md border border-outline-variant p-lg flex flex-col gap-md">
+        <div class="flex items-center justify-between gap-sm">
+          <h2 id="vehicle-details-heading" class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Vehicle Registration</h2>
+          <span class="font-label text-label-sm text-secondary-accessible" data-design-text-token="label-sm">DVLA Synced</span>
+        </div>
+
+        <dl class="grid grid-cols-2 gap-md bg-surface-canvas rounded p-md border border-outline-variant">
+          <div>
+            <dt class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Make &amp; Model</dt>
+            <dd class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Toyota Corolla</dd>
+          </div>
+          <div>
+            <dt class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Color &amp; Class</dt>
+            <dd class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Silver · Private</dd>
+          </div>
+          <div>
+            <dt class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Roadworthy</dt>
+            <dd class="font-label text-label-lg text-secondary-accessible" data-design-text-token="label-lg">Valid (Nov 2026)</dd>
+          </div>
+          <div>
+            <dt class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Insurance</dt>
+            <dd class="font-label text-label-lg text-secondary-accessible" data-design-text-token="label-lg">Active Policy</dd>
+          </div>
+        </dl>
+      </section>
+
+      <!-- Previous Violations History -->
+      <section aria-labelledby="prior-violations-heading" class="bg-surface rounded-md border border-outline-variant p-lg flex flex-col gap-md">
+        <div class="flex items-center justify-between gap-sm">
+          <h2 id="prior-violations-heading" class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Previous Violations</h2>
+          <!-- COMPONENT: badge-error -->
+          <span data-component-id="badge-error" data-component-type="badge" data-component-variant="error" role="status" class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-error-container text-on-error-container font-label text-label-sm">
+            <span data-design-text-token="label-sm">1 Overdue</span>
+          </span>
+        </div>
+
+        <div class="divide-y divide-outline-variant border-t border-outline-variant">
+          <div class="py-sm flex items-center justify-between gap-md">
+            <div>
+              <p class="font-mono text-mono-sm text-primary tabular-nums" data-design-text-token="mono-sm">WT-2025-09184</p>
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">No Parking · Osu Oxford St</p>
+            </div>
+            <span class="inline-flex items-center px-md py-xs rounded-full bg-error-container text-on-error-container font-label text-label-sm">
+              <span data-design-text-token="label-sm">Overdue</span>
+            </span>
+          </div>
+          <div class="py-sm flex items-center justify-between gap-md">
+            <div>
+              <p class="font-mono text-mono-sm text-primary tabular-nums" data-design-text-token="mono-sm">WT-2025-04190</p>
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Expired Meter · Makola Zone 1</p>
+            </div>
+            <span class="inline-flex items-center px-md py-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm">
+              <span data-design-text-token="label-sm">Paid</span>
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Primary Flow Action -->
+      <section class="pt-xs">
+        <!-- COMPONENT: button-primary -->
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full inline-flex items-center justify-center gap-sm min-h-12 px-lg py-sm rounded bg-primary text-on-primary font-label text-label-lg hover:opacity-95">
+          <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">receipt_long</span>
+          <span data-design-text-token="label-lg">Create Violation for GR-4821-24</span>
+        </button>
+      </section>
+
+    </main>
+
+    <!-- 5-Tab Bottom Navigation Bar (Shell Parity, Scan Active) -->
+    <nav aria-label="Mobile POS Navigation" class="fixed bottom-0 left-0 right-0 max-w-[430px] mx-auto z-30 bg-surface border-t border-outline-variant px-xs py-sm">
+      <ul class="grid grid-cols-5 items-center">
+        <li>
+          <a href="#home" class="flex flex-col items-center justify-center gap-xs py-xs text-on-surface-variant hover:text-primary">
+            <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">home</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Home</span>
+          </a>
+        </li>
+        <li>
+          <a href="#scan" aria-current="page" class="flex flex-col items-center justify-center gap-xs py-xs text-primary">
+            <span class="material-symbols-outlined text-headline-sm" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">qr_code_scanner</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Scan</span>
+          </a>
+        </li>
+        <li>
+          <a href="#violation" class="flex flex-col items-center justify-center gap-xs py-xs text-on-surface-variant hover:text-primary">
+            <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">add_circle</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Violation</span>
+          </a>
+        </li>
+        <li>
+          <a href="#tickets" class="flex flex-col items-center justify-center gap-xs py-xs text-on-surface-variant hover:text-primary">
+            <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">receipt_long</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Tickets</span>
+          </a>
+        </li>
+        <li>
+          <a href="#settings" class="flex flex-col items-center justify-center gap-xs py-xs text-on-surface-variant hover:text-primary">
+            <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">settings</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Settings</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+
+  <script>
+    (function () {
+      var input = document.getElementById('plate-input');
+      var overlay = document.getElementById('overlay-plate');
+      if (input && overlay) {
+        input.addEventListener('input', function () {
+          overlay.textContent = input.value.toUpperCase() || '—';
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

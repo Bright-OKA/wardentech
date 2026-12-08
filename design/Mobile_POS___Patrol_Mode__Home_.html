@@ -1,0 +1,372 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mobile POS — Patrol Mode (Home) | Warden Technology</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="0292de1f46e90a86===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-blue': '#1267B5',
+        'brand-green': '#159B68',
+        'primary': '#1267B5',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#D4E3FF',
+        'on-primary-container': '#001C39',
+        'secondary': '#159B68',
+        'on-secondary': '#002112',
+        'secondary-accessible': '#006C46',
+        'on-secondary-accessible': '#FFFFFF',
+        'secondary-container': '#BFFFD9',
+        'on-secondary-container': '#002112',
+        'surface-canvas': '#F4F7FA',
+        'surface': '#FFFFFF',
+        'on-surface': '#0B1C30',
+        'surface-subtle': '#EAF1FF',
+        'on-surface-subtle': '#213145',
+        'on-surface-variant': '#38485D',
+        'outline': '#68788F',
+        'outline-variant': '#DDE2EF',
+        'success': '#006C46',
+        'on-success': '#FFFFFF',
+        'success-container': '#BFFFD9',
+        'on-success-container': '#002112',
+        'warning': '#904D00',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFDCC3',
+        'on-warning-container': '#2F1500',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#410002',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+      },
+      fontFamily: {
+        'display': ['"Mulish"', 'sans-serif'],
+        'headline': ['"Mulish"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '800' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Mulish:wght@600;700;800&amp;family=Spline+Sans+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-surface-canvas text-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-surface-canvas max-w-[430px] mx-auto relative pb-[84px]">
+
+    <!-- Top Officer & Connectivity Header -->
+    <header class="sticky top-0 z-20 bg-primary text-on-primary px-lg py-md shadow-[0_2px_8px_rgba(11,28,48,0.08)]">
+      <div class="flex items-center justify-between gap-md">
+        <div class="flex items-center gap-md min-w-0">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrDT1hC0f9XXFfvIQOWngnN0NfQe4LhpBL3qwFgSwGjp2jg6LBq8eOECUgjMpPI0WcFOK-hCTBlmd7sihr9S-HAC1PrIgkXaGEhxbwhUXStnw5MYE6Lzbrui96zH2pynL78QQ7KAxjqx6inG1dppePX2mzGzC3XjEkzu2SpPRX9km1jiWKH55_tJBYPoppzjTp_nuexAOgL8WKAl453do2ld-irI9IYr2ZT-mYvwJTuOBMqZlv0-LejD" alt="Officer Kwame Mensah" class="w-10 h-10 rounded-full object-cover border border-on-primary/30 shrink-0" data-stitch-original-src="6157643830f3213d===../../images/officer_kwame.jpg">
+          <div class="min-w-0">
+            <div class="flex items-center gap-sm">
+              <span class="font-headline text-headline-sm text-on-primary truncate" data-design-text-token="headline-sm">Ofc. Kwame Mensah</span>
+            </div>
+            <p class="font-body text-label-sm text-on-primary/85 truncate" data-design-text-token="label-sm">
+              ID: WT-4092 · Accra Metro Assembly
+            </p>
+          </div>
+        </div>
+
+        <button id="sync-status-btn" type="button" class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-surface text-on-surface font-label text-label-sm shrink-0" aria-label="Connection status: Online and synced">
+          <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" role="status" aria-label="Online" class="inline-block w-[8px] h-[8px] rounded-full bg-secondary"></span>
+          <span data-design-text-token="label-sm" id="sync-status-label">Online</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Patrol Workspace -->
+    <main class="flex-1 px-lg py-lg flex flex-col gap-lg">
+
+      <!-- Active Patrol Session Card -->
+      <!-- COMPONENT: card-action -->
+      <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface rounded-md border border-outline-variant p-lg shadow-[0_2px_8px_rgba(11,28,48,0.05)] flex flex-col gap-md">
+        <header class="flex items-start justify-between gap-md">
+          <div>
+            <p class="font-label text-label-sm text-on-surface-variant uppercase" data-design-text-token="label-sm">Patrol Mode</p>
+            <h1 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Zone 2 — Osu Oxford St</h1>
+          </div>
+          <!-- COMPONENT: badge-success -->
+          <span id="patrol-badge" data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm shrink-0">
+            <span class="material-symbols-outlined text-label-sm" aria-hidden="true">my_location</span>
+            <span data-design-text-token="label-sm" id="patrol-badge-text">Active Patrol</span>
+          </span>
+        </header>
+
+        <div class="grid grid-cols-2 gap-md bg-surface-canvas rounded p-md border border-outline-variant">
+          <div>
+            <span class="font-label text-label-sm text-on-surface-variant block" data-design-text-token="label-sm">Session Duration</span>
+            <span id="patrol-timer" class="font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">02:14:38</span>
+          </div>
+          <div>
+            <span class="font-label text-label-sm text-on-surface-variant block" data-design-text-token="label-sm">Simulated GPS</span>
+            <span class="font-mono text-mono-sm text-primary tabular-nums" data-design-text-token="mono-sm">5.5600°N, 0.2057°W</span>
+          </div>
+        </div>
+
+        <footer class="flex items-center gap-md pt-xs">
+          <!-- COMPONENT: button-with-icon -->
+          <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="flex-1 inline-flex items-center justify-center gap-sm min-h-12 px-md py-sm rounded bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:opacity-95">
+            <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">videocam</span>
+            <span data-design-text-token="label-lg">Record Gate</span>
+          </button>
+
+          <!-- COMPONENT: button-outline -->
+          <button id="toggle-patrol-btn" data-component-id="button-outline" data-component-type="button" data-component-variant="tertiary" type="button" class="inline-flex items-center justify-center gap-xs min-h-12 px-lg py-sm rounded bg-surface text-error border border-outline-variant font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-error-container/30">
+            <span data-design-text-token="label-lg" id="toggle-patrol-text">End Patrol</span>
+          </button>
+        </footer>
+      </article>
+
+      <!-- Daily Enforcement Statistics -->
+      <section aria-labelledby="daily-stats-heading" class="flex flex-col gap-md">
+        <div class="flex items-center justify-between">
+          <h2 id="daily-stats-heading" class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Daily Enforcement Stats</h2>
+          <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Shift: 07:00 – 15:00</span>
+        </div>
+
+        <div class="grid grid-cols-3 gap-sm">
+          <div class="bg-surface rounded-md border border-outline-variant p-md flex flex-col gap-xs">
+            <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Tickets</span>
+            <span class="font-headline text-display-md-mobile text-primary tabular-nums" data-design-text-token="display-md-mobile">14</span>
+            <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Issued today</span>
+          </div>
+          <div class="bg-surface rounded-md border border-outline-variant p-md flex flex-col gap-xs">
+            <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Collected</span>
+            <span class="font-headline text-headline-md text-secondary-accessible tabular-nums" data-design-text-token="headline-md">1,650</span>
+            <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">GHS paid</span>
+          </div>
+          <div class="bg-surface rounded-md border border-outline-variant p-md flex flex-col gap-xs">
+            <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Offline</span>
+            <span class="font-headline text-display-md-mobile text-on-surface tabular-nums" data-design-text-token="display-md-mobile">0</span>
+            <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Queue synced</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Quick Field Actions -->
+      <section aria-labelledby="quick-actions-heading" class="flex flex-col gap-sm">
+        <h2 id="quick-actions-heading" class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Field Operations</h2>
+
+        <div class="grid grid-cols-1 gap-sm">
+          <!-- COMPONENT: card-interactive -->
+          <a href="#scan" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="bg-surface rounded-md border border-outline-variant p-md flex items-center justify-between gap-md transition-colors duration-state-change ease-state-change hover:bg-surface-subtle">
+            <div class="flex items-center gap-md">
+              <span class="w-[44px] h-[44px] rounded bg-primary-container text-on-primary-container inline-flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">document_scanner</span>
+              </span>
+              <div>
+                <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Plate Scan &amp; OCR</h3>
+                <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Simulated camera OCR &amp; history lookup</p>
+              </div>
+            </div>
+            <span class="material-symbols-outlined text-on-surface-variant" aria-hidden="true">chevron_right</span>
+          </a>
+
+          <!-- COMPONENT: card-interactive-2 -->
+          <div role="button" tabindex="0" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="bg-surface rounded-md border border-outline-variant p-md flex items-center justify-between gap-md cursor-pointer transition-colors duration-state-change ease-state-change hover:bg-surface-subtle">
+            <div class="flex items-center gap-md">
+              <span class="w-[44px] h-[44px] rounded bg-secondary-container text-on-secondary-container inline-flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">receipt_long</span>
+              </span>
+              <div>
+                <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Create Violation Ticket</h3>
+                <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Issue citation, thermal print &amp; SMS</p>
+              </div>
+            </div>
+            <span class="material-symbols-outlined text-on-surface-variant" aria-hidden="true">chevron_right</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Nearby Reported Violations -->
+      <section aria-labelledby="nearby-heading" class="flex flex-col gap-sm">
+        <div class="flex items-center justify-between">
+          <h2 id="nearby-heading" class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Nearby Reported Violations</h2>
+          <span class="font-label text-label-sm text-primary" data-design-text-token="label-sm">Within 400m</span>
+        </div>
+
+        <div class="bg-surface rounded-md border border-outline-variant divide-y divide-outline-variant">
+          <div class="p-md flex items-center justify-between gap-md">
+            <div class="flex flex-col gap-xs">
+              <div class="flex items-center gap-sm">
+                <span class="font-mono text-mono-md text-on-surface" data-design-text-token="mono-md">GR-4821-24</span>
+                <!-- COMPONENT: badge-warning -->
+                <span data-component-id="badge-warning" data-component-type="badge" data-component-variant="warning" role="status" class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">
+                  <span data-design-text-token="label-sm">No Parking</span>
+                </span>
+              </div>
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Cantonments Rd · 120m away · 6m ago</p>
+            </div>
+            <span class="material-symbols-outlined text-on-surface-variant" aria-hidden="true">chevron_right</span>
+          </div>
+
+          <div class="p-md flex items-center justify-between gap-md">
+            <div class="flex flex-col gap-xs">
+              <div class="flex items-center gap-sm">
+                <span class="font-mono text-mono-md text-on-surface" data-design-text-token="mono-md">GW-9012-23</span>
+                <!-- COMPONENT: badge-error -->
+                <span data-component-id="badge-error" data-component-type="badge" data-component-variant="error" role="status" class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-error-container text-on-error-container font-label text-label-sm">
+                  <span data-design-text-token="label-sm">Loading Zone</span>
+                </span>
+              </div>
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Danquah Circle · 310m away · 18m ago</p>
+            </div>
+            <span class="material-symbols-outlined text-on-surface-variant" aria-hidden="true">chevron_right</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Emergency Assistance Button -->
+      <section class="pt-xs">
+        <!-- COMPONENT: button-destructive -->
+        <button data-component-id="button-destructive" data-component-type="button" data-component-variant="destructive" type="button" class="w-full inline-flex items-center justify-center gap-sm min-h-[48px] px-lg py-sm rounded bg-error text-on-error font-label text-label-lg transition-colors duration-state-change ease-state-change hover:opacity-95">
+          <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">sos</span>
+          <span data-design-text-token="label-lg">Emergency Dispatch Assistance</span>
+        </button>
+      </section>
+    </main>
+
+    <!-- 5-Tab Bottom Navigation Bar -->
+    <nav aria-label="Mobile POS Navigation" class="fixed bottom-0 left-0 right-0 max-w-[430px] mx-auto z-30 bg-surface border-t border-outline-variant px-xs py-sm">
+      <ul class="grid grid-cols-5 items-center">
+        <li>
+          <a href="#home" aria-current="page" class="flex flex-col items-center justify-center gap-xs py-xs text-primary">
+            <span class="material-symbols-outlined text-headline-sm" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">home</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Home</span>
+          </a>
+        </li>
+        <li>
+          <a href="#scan" class="flex flex-col items-center justify-center gap-xs py-xs text-on-surface-variant hover:text-primary">
+            <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">qr_code_scanner</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Scan</span>
+          </a>
+        </li>
+        <li>
+          <a href="#violation" class="flex flex-col items-center justify-center gap-xs py-xs text-on-surface-variant hover:text-primary">
+            <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">add_circle</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Violation</span>
+          </a>
+        </li>
+        <li>
+          <a href="#tickets" class="flex flex-col items-center justify-center gap-xs py-xs text-on-surface-variant hover:text-primary">
+            <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">receipt_long</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Tickets</span>
+          </a>
+        </li>
+        <li>
+          <a href="#settings" class="flex flex-col items-center justify-center gap-xs py-xs text-on-surface-variant hover:text-primary">
+            <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">settings</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Settings</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+
+  <script>
+    (function () {
+      var patrolActive = true;
+      var seconds = 2 * 3600 + 14 * 60 + 38;
+      var timerEl = document.getElementById('patrol-timer');
+      var toggleBtn = document.getElementById('toggle-patrol-btn');
+      var toggleText = document.getElementById('toggle-patrol-text');
+      var badge = document.getElementById('patrol-badge');
+      var badgeText = document.getElementById('patrol-badge-text');
+
+      function formatTime(s) {
+        var h = String(Math.floor(s / 3600)).padStart(2, '0');
+        var m = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
+        var sec = String(s % 60).padStart(2, '0');
+        return h + ':' + m + ':' + sec;
+      }
+
+      setInterval(function () {
+        if (patrolActive && timerEl) {
+          seconds += 1;
+          timerEl.textContent = formatTime(seconds);
+        }
+      }, 1000);
+
+      if (toggleBtn) {
+        toggleBtn.addEventListener('click', function () {
+          patrolActive = !patrolActive;
+          if (patrolActive) {
+            toggleText.textContent = 'End Patrol';
+            toggleBtn.className = 'inline-flex items-center justify-center gap-xs min-h-[46px] px-lg py-sm rounded bg-surface text-error border border-outline-variant font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-error-container/30';
+            badge.className = 'inline-flex items-center gap-xs px-md py-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm shrink-0';
+            badgeText.textContent = 'Active Patrol';
+          } else {
+            toggleText.textContent = 'Start Patrol';
+            toggleBtn.className = 'inline-flex items-center justify-center gap-xs min-h-[46px] px-lg py-sm rounded bg-secondary-accessible text-on-secondary-accessible font-label text-label-lg transition-colors duration-state-change ease-state-change hover:opacity-95';
+            badge.className = 'inline-flex items-center gap-xs px-md py-xs rounded-full bg-warning-container text-on-warning-container font-label text-label-sm shrink-0';
+            badgeText.textContent = 'Paused';
+          }
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

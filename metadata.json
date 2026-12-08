@@ -1,0 +1,6 @@
+{
+  "name": "Warden Tech — Enforcement & POS",
+  "description": "National parking enforcement Web Admin Console and Mobile POS Patrol Terminal with plate OCR lookup, citation ticketing, and real-time operational analytics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,87 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand-blue: #1267B5;
+  --color-brand-green: #159B68;
+  --color-primary: #1267B5;
+  --color-on-primary: #FFFFFF;
+  --color-primary-container: #D4E3FF;
+  --color-on-primary-container: #001C39;
+  --color-secondary: #159B68;
+  --color-on-secondary: #002112;
+  --color-secondary-accessible: #006C46;
+  --color-on-secondary-accessible: #FFFFFF;
+  --color-secondary-container: #BFFFD9;
+  --color-on-secondary-container: #002112;
+  --color-surface-canvas: #F4F7FA;
+  --color-surface: #FFFFFF;
+  --color-on-surface: #0B1C30;
+  --color-surface-subtle: #EAF1FF;
+  --color-on-surface-subtle: #213145;
+  --color-on-surface-variant: #38485D;
+  --color-outline: #68788F;
+  --color-outline-variant: #DDE2EF;
+  --color-success: #006C46;
+  --color-on-success: #FFFFFF;
+  --color-success-container: #BFFFD9;
+  --color-on-success-container: #002112;
+  --color-warning: #904D00;
+  --color-on-warning: #FFFFFF;
+  --color-warning-container: #FFDCC3;
+  --color-on-warning-container: #2F1500;
+  --color-error: #BA1A1A;
+  --color-on-error: #FFFFFF;
+  --color-error-container: #FFDAD6;
+  --color-on-error-container: #410002;
+
+  --font-display: "Mulish", sans-serif;
+  --font-headline: "Mulish", sans-serif;
+  --font-title: "Instrument Sans", sans-serif;
+  --font-body: "Instrument Sans", sans-serif;
+  --font-label: "Instrument Sans", sans-serif;
+  --font-mono: "Spline Sans Mono", monospace;
+}
+
+.material-symbols-outlined {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  line-height: 1 !important;
+  box-sizing: content-box;
+  overflow: hidden;
+  white-space: nowrap;
+  direction: ltr;
+  vertical-align: middle;
+  font-variation-settings: 'FILL' 0, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+}
+
+.material-symbols-outlined.filled {
+  font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94A3B8;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
