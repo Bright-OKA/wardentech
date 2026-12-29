@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: wardentech-trial
+    runtime: node
+    plan: free
+    autoDeploy: false
+    buildCommand: cd backend && npm ci --include=dev && npm exec -- prisma generate && npm run test:release
+    startCommand: cd backend && APP_ORIGIN="$RENDER_EXTERNAL_URL" node dist/src/server.js
+    healthCheckPath: /health/ready
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_ENV
+        value: production
+      - key: RENDER_STAGE
+        value: "1"
+      - key: DATABASE_URL
+        sync: false
