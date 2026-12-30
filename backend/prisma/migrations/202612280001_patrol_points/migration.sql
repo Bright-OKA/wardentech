@@ -1,0 +1,10 @@
+CREATE TABLE "PatrolPoint" (
+ id UUID PRIMARY KEY,
+ "shiftId" UUID NOT NULL REFERENCES "PatrolShift"(id) ON DELETE RESTRICT ON UPDATE RESTRICT,
+ "recordedAt" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ lat DOUBLE PRECISION NOT NULL CHECK (lat BETWEEN -90 AND 90),
+ lon DOUBLE PRECISION NOT NULL CHECK (lon BETWEEN -180 AND 180),
+ accuracy DOUBLE PRECISION NOT NULL CHECK (accuracy BETWEEN 0 AND 100000)
+);
+CREATE INDEX "PatrolPoint_shiftId_recordedAt_idx" ON "PatrolPoint" ("shiftId","recordedAt");
+CREATE INDEX "PatrolPoint_recordedAt_idx" ON "PatrolPoint" ("recordedAt");

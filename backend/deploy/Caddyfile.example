@@ -1,0 +1,9 @@
+# Use a dedicated domain. Run the API on the same host.
+{$WARDEN_HOST} {
+    request_body {
+        max_size 21MB
+    }
+    reverse_proxy 127.0.0.1:4000 {
+        header_up X-Forwarded-For {remote_host}
+    }
+}
