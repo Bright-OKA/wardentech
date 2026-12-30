@@ -29,6 +29,12 @@ function profile(m, token) {
     return { mustChange: m.mustChange, sms: smsEnabled(), sandbox: sandbox(), assemblyCode: m.assembly.code, login: m.user.login, membershipId: m.id, assemblyId: m.assemblyId,
         role: m.role, assignment: m.assignments[0] ?? null, csrfToken: csrf(token) };
 }
+export function wardenMinimum(origin, env) {
+    return env.RENDER_STAGE === '1' && env.RENDER === 'true' && origin === 'https://wardentech-trial.onrender.com' ? 4 : 12;
+}
+export function loginMinimum(role, origin, env) {
+    return role === 'WARDEN' ? wardenMinimum(origin, env) : 12;
+}
 export function authRouter(db, origin, checkIns) {
     const router = express.Router();
     const secure = origin.startsWith('https://');
@@ -68,7 +74,7 @@ export function authRouter(db, origin, checkIns) {
         });
         const stored = member?.user.credentialHash ?? '';
         const candidate = await hashPassword(password, stored.split('$')[1] || random());
-        if (!member?.active || !member.user.active || (req.path !== '/sessions' && member.role !== 'WARDEN') || stored.length !== candidate.length ||
+        if ((process.env.RENDER_STAGE === '1' && password.length < loginMinimum(member?.role, origin, process.env)) || !member?.active || !member.user.active || (req.path !== '/sessions' && member.role !== 'WARDEN') || stored.length !== candidate.length ||
             !timingSafeEqual(Buffer.from(candidate), Buffer.from(stored)))
             return res.sendStatus(401);
         const token = random();
@@ -107,7 +113,7 @@ export function authRouter(db, origin, checkIns) {
         await db.session.update({ where: { id: res.locals.sessionId }, data: { revokedAt: new Date() } });
         res.clearCookie(cookieName, cookie).sendStatus(204);
     });
-    router.use(duty(db, hashPassword));
+    router.use(duty(db, hashPassword, wardenMinimum(origin, process.env)));
     router.use(patrol(db));
     router.use('/terminals', terminals(db, checkIns));
     router.get('/summary', async (_, res) => {
@@ -135,7 +141,7 @@ export function authRouter(db, origin, checkIns) {
     router.use('/sms', smsRouter(db));
     router.get('/reports', reports(db));
     router.use('/payments', payments(db));
-    router.use(management(db, hashPassword));
+    router.use(management(db, hashPassword, wardenMinimum(origin, process.env)));
     router.get('/roster', async (_, res) => {
         const assemblyId = res.locals.profile.assemblyId;
         const [wardens, devices, zones] = await Promise.all([

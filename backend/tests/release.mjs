@@ -3,7 +3,7 @@ import {once} from 'node:events';
 import {resolve} from 'node:path';
 import {settings,mountWeb} from '../dist/src/runtime.js';
 import {createApp} from '../dist/src/app.js';
-import {authRouter} from '../dist/src/auth.js';
+import {authRouter,wardenMinimum,loginMinimum} from '../dist/src/auth.js';
 import {smsEnabled} from '../dist/src/sms.js';
 import {sandbox} from '../dist/src/payments.js';
 
@@ -11,7 +11,16 @@ const env={NODE_ENV:'production',APP_ORIGIN:'https://warden.example',DATABASE_UR
 const {renderStage}=await import('../dist/src/runtime.js');
 const trial={NODE_ENV:'production',RENDER:'true',RENDER_STAGE:'1',PORT:'10000',
   APP_ORIGIN:'https://trial.onrender.com',RENDER_EXTERNAL_URL:'https://trial.onrender.com',
-  DATABASE_URL:'postgresql://warden_runtime:fixture@db.oregon-postgres.render.com/wardentech_trial?sslmode=require&sslaccept=strict'};
+  DATABASE_URL:'postgresql://warden_runtime:fixture-long-secret@db.oregon-postgres.render.com/wardentech_trial?sslmode=require&sslaccept=strict'};
+const trialOrigin='https://wardentech-trial.onrender.com';
+assert.equal(wardenMinimum(trialOrigin,trial),4);
+assert.equal(wardenMinimum(trialOrigin,env),12);
+assert.equal(wardenMinimum(env.APP_ORIGIN,trial),12);
+assert.equal(loginMinimum('WARDEN',trialOrigin,trial),4);
+assert.equal(loginMinimum('ADMIN',trialOrigin,trial),12);
+assert.equal(loginMinimum('ADMIN',trialOrigin,env),12);
+assert.equal(loginMinimum('WARDEN',trialOrigin,env),12);
+assert.throws(()=>renderStage({...trial,DATABASE_URL:trial.DATABASE_URL.replace('fixture-long-secret','short')}));
 assert.equal(renderStage(env),false);
 assert.equal(renderStage(trial),true);
 for(const change of [{RENDER:''},{NODE_ENV:'development'},{FIELD_TEST:'1'},{APP_ORIGIN:'https://other.onrender.com'},

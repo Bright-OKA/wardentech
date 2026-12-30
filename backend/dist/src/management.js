@@ -11,7 +11,7 @@ function text(value) {
 function id(value) {
     return typeof value === 'string' && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(value);
 }
-export function management(db, hash) {
+export function management(db, hash, passwordMinimum = 12) {
     const routes = express.Router();
     routes.get('/management', async (_, res) => {
         const { assemblyId } = res.locals.profile;
@@ -38,7 +38,7 @@ export function management(db, hash) {
         const login = text(data.login).toLowerCase();
         const resource = req.params.resource;
         if (resource === 'register' && (!name || !/^[a-z0-9._-]{3,60}$/.test(login) ||
-            typeof data.password !== 'string' || data.password.length < 12 || data.password.length > 128))
+            typeof data.password !== 'string' || data.password.length < passwordMinimum || data.password.length > 128))
             return res.sendStatus(422);
         const credentialHash = resource === 'register' ? await hash(data.password) : '';
         const status = await db.$transaction(async (tx) => {

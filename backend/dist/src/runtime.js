@@ -54,8 +54,8 @@ export function renderStage(env) {
         throw Error('APP_ORIGIN must match the Render web service RENDER_EXTERNAL_URL');
     if (db.username !== 'warden_runtime')
         throw Error('DATABASE_URL must use the restricted warden_runtime login');
-    if (!db.password)
-        throw Error('DATABASE_URL is missing the runtime password');
+    if (decodeURIComponent(db.password).length < 12)
+        throw Error('Runtime database password requires at least 12 characters');
     if (db.pathname !== '/wardentech_trial')
         throw Error('DATABASE_URL must select wardentech_trial');
     if (!db.hostname.endsWith('.render.com'))

@@ -3,7 +3,7 @@ import { record } from './management.js';
 import { timingSafeEqual } from 'node:crypto';
 const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 const fields = { staffId: true, badge: true, phone: true, photo: true, displayName: true };
-export function duty(db, hash) {
+export function duty(db, hash, passwordMinimum = 12) {
     const router = express.Router();
     const changes = new Map();
     let clearAt = Date.now() + 60000;
@@ -13,7 +13,7 @@ export function duty(db, hash) {
         const reset = actor.role === 'ADMIN';
         if (!reset && id !== undefined)
             return res.sendStatus(403);
-        if (typeof password !== 'string' || password.length < 12 || password.length > 128 ||
+        if (typeof password !== 'string' || password.length < passwordMinimum || password.length > 128 ||
             (reset ? typeof id !== 'string' || !uuid.test(id) : typeof current !== 'string' || current.length > 256 || current === password))
             return res.sendStatus(422);
         if (Date.now() >= clearAt) {
@@ -28,7 +28,7 @@ export function duty(db, hash) {
                 assemblyId: actor.assemblyId, role: 'WARDEN', active: true }, include: { user: { include: { _count: { select: { memberships: true } } } } } });
         if (!target)
             return res.sendStatus(404);
-        if (reset && target.user._count.memberships !== 1)
+        if ((reset || password.length < 12) && target.user._count.memberships !== 1)
             return res.sendStatus(403);
         const old = target.user.credentialHash;
         if (!reset) {
@@ -39,7 +39,7 @@ export function duty(db, hash) {
         const credentialHash = await hash(password);
         const status = await db.$transaction(async (tx) => {
             const changed = await tx.user.updateMany({ where: { id: target.userId, credentialHash: old,
-                    memberships: { some: { id: target.id, active: true }, ...(reset ? { every: { id: target.id } } : {}) } }, data: { credentialHash } });
+                    memberships: { some: { id: target.id, active: true }, ...((reset || password.length < 12) ? { every: { id: target.id } } : {}) } }, data: { credentialHash } });
             if (!changed.count)
                 return 409;
             await tx.membership.update({ where: { id: target.id }, data: { mustChange: reset } });

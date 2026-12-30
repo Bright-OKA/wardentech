@@ -6,7 +6,7 @@ export async function provision(db,env){
   const users=[];
   for(const role of ['ADMIN','WARDEN']){
     const password=env['TRIAL_'+role];
-    if(!password||password.length<24||password.length>128||env.TRIAL_ADMIN===env.TRIAL_WARDEN)
+    if(!password||password.length<(role==='WARDEN'?4:12)||password.length>128||env.TRIAL_ADMIN===env.TRIAL_WARDEN)
       throw Error('Use distinct random trial passwords');
     users.push({role,user:{create:{login:'trial-'+role.toLowerCase(),credentialHash:await hashPassword(password)}}});
   }
