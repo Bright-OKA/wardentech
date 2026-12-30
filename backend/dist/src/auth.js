@@ -10,6 +10,7 @@ import { payments, sandbox } from './payments.js';
 import { management, record } from './management.js';
 import { ticketRouter } from './tickets.js';
 import express from 'express';
+import { installers } from './installers.js';
 import { randomBytes, createHash, scrypt, timingSafeEqual } from 'node:crypto';
 const random = () => randomBytes(32).toString('hex');
 const digest = (value) => createHash('sha256').update(value).digest('hex');
@@ -138,6 +139,7 @@ export function authRouter(db, origin, checkIns) {
             return res.sendStatus(403);
         next();
     });
+    router.use('/downloads', installers(db));
     router.use('/sms', smsRouter(db));
     router.get('/reports', reports(db));
     router.use('/payments', payments(db));
