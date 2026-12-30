@@ -44,13 +44,25 @@ export function renderStage(env) {
         return false;
     const { production, origin } = settings(env);
     const db = new URL(env.DATABASE_URL);
-    if (!production || env.RENDER !== 'true' || env.FIELD_TEST || env.LOCAL_STAGE_TLS ||
-        !/^https:\/\/[a-z0-9-]+\.onrender\.com$/.test(origin) || origin !== env.RENDER_EXTERNAL_URL ||
-        db.username !== 'warden_runtime' || !db.password || db.pathname !== '/wardentech_trial' ||
-        !db.hostname.endsWith('.render.com') || db.searchParams.getAll('sslmode').length !== 1 ||
-        db.searchParams.getAll('sslaccept').length !== 1 ||
+    if (!production)
+        throw Error('Set NODE_ENV to production');
+    if (env.RENDER !== 'true')
+        throw Error('Render environment missing');
+    if (env.FIELD_TEST || env.LOCAL_STAGE_TLS)
+        throw Error('Remove FIELD_TEST and LOCAL_STAGE_TLS');
+    if (!/^https:\/\/[a-z0-9-]+\.onrender\.com$/.test(origin) || origin !== env.RENDER_EXTERNAL_URL)
+        throw Error('APP_ORIGIN must match the Render web service RENDER_EXTERNAL_URL');
+    if (db.username !== 'warden_runtime')
+        throw Error('DATABASE_URL must use the restricted warden_runtime login');
+    if (!db.password)
+        throw Error('DATABASE_URL is missing the runtime password');
+    if (db.pathname !== '/wardentech_trial')
+        throw Error('DATABASE_URL must select wardentech_trial');
+    if (!db.hostname.endsWith('.render.com'))
+        throw Error('DATABASE_URL must use the full external Render hostname');
+    if (db.searchParams.getAll('sslmode').length !== 1 || db.searchParams.getAll('sslaccept').length !== 1 ||
         [...db.searchParams.keys()].some(k => !['sslmode', 'sslaccept'].includes(k)))
-        throw Error('Invalid Render trial settings');
+        throw Error('DATABASE_URL must contain only sslmode=require and sslaccept=strict once each');
     return true;
 }
 export async function readiness(db, production) {
