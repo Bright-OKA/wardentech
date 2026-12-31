@@ -1,3 +1,4 @@
+import { readerLogin } from './reader.js';
 import { biometrics } from './biometrics.js';
 import { terminals } from './terminals.js';
 import { parking } from './parking.js';
@@ -57,6 +58,15 @@ export function authRouter(db, origin, checkIns) {
     });
     router.use('/duty/profile', express.json({ limit: '76kb' }));
     router.use(express.json({ limit: '8kb' }));
+    router.use('/sessions/fingerprint', readerLogin(db, async (req, res, tx, id) => {
+        const member = await tx.membership.findUniqueOrThrow({ where: { id }, select: memberFields });
+        // Bind biometric sessions to the original assignment even after sign-in.
+        const token = random() + digest(member.assignments[0].id), previous = readCookie(req);
+        if (previous)
+            await tx.session.updateMany({ where: { tokenHash: digest(previous), revokedAt: null }, data: { revokedAt: new Date() } });
+        await tx.session.create({ data: { membershipId: id, tokenHash: digest(token), expiresAt: new Date(Date.now() + lifetime) } });
+        res.locals.sendSession = () => res.cookie(cookieName, token, { ...cookie, maxAge: lifetime }).json(profile(member, token));
+    }));
     router.post(['/sessions', '/sessions/warden'], async (req, res) => {
         const { login, password, assemblyCode } = req.body ?? {};
         if (![login, password, assemblyCode].every(v => typeof v === 'string' && v.length && v.length <= 256))
@@ -97,12 +107,15 @@ export function authRouter(db, origin, checkIns) {
     });
     router.use(async (req, res, next) => {
         const token = readCookie(req);
-        if (!token || !/^[0-9a-f]{64}$/.test(token))
+        if (!token || !/^[0-9a-f]{64}(?:[0-9a-f]{64})?$/.test(token))
             return res.sendStatus(401);
         const session = await db.session.findUnique({ where: { tokenHash: digest(token) },
             include: { membership: { select: memberFields } } });
         if (!session || session.revokedAt || session.expiresAt <= new Date() ||
             !session.membership.active || !session.membership.user.active)
+            return res.sendStatus(401);
+        if (token.length === 128 && (!session.membership.assignments[0] || session.membership.mustChange ||
+            session.membership.role !== 'WARDEN' || digest(session.membership.assignments[0].id) !== token.slice(64)))
             return res.sendStatus(401);
         if (req.method !== 'GET' && req.get('x-csrf-token') !== csrf(token))
             return res.sendStatus(403);
@@ -121,7 +134,7 @@ export function authRouter(db, origin, checkIns) {
         await db.session.update({ where: { id: res.locals.sessionId }, data: { revokedAt: new Date() } });
         res.clearCookie(cookieName, cookie).sendStatus(204);
     });
-    router.use('/biometrics', biometrics(db));
+    router.use('/biometrics', biometrics(db, hashPassword));
     router.use(duty(db, hashPassword, wardenMinimum(origin, process.env)));
     router.use(patrol(db));
     router.use('/terminals', terminals(db, checkIns));
