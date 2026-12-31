@@ -47,13 +47,16 @@ const server=app.listen(0,'127.0.0.1');
 try{
   await once(server,'listening');
   const get=(path,options)=>fetch('http://127.0.0.1:'+server.address().port+path,options);
-  const download='/api/v1/downloads/warden-trial.apk';
+  for(const route of ['warden-trial','biometric-trial','reader']){
+  membership.role='WARDEN';
+  const download='/api/v1/downloads/'+route+'.apk';
   const signed={headers:{cookie:'__Host-warden='+'a'.repeat(64)}};
   assert.equal((await get(download)).status,401);
   assert.equal((await get(download,signed)).status,403);
   membership.role='ADMIN';
   assert.equal((await get(download,signed)).status,404);
-  assert.equal((await get('/api/v1/downloads/status',signed)).status,200);
+  assert.equal((await get('/api/v1/downloads/status'+(route==='warden-trial'?'':'/'+route),signed)).status,200);
+  }
   assert.equal((await get('/android/WardenTech-Trial.apk')).status,404);
   console.log('Private installer access checks passed.');
   const index=await get('/');
