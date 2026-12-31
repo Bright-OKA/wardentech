@@ -97,6 +97,8 @@ export function mountWeb(app, root) {
     app.use('/assets', express.static(path.join(root, 'assets'), { immutable: true, maxAge: '1y', index: false }));
     app.use('/ocr', express.static(path.join(root, 'ocr'), { index: false }));
     app.get(['/', '/index.html'], (_, res) => res.set('Cache-Control', 'no-cache').sendFile('index.html', { root }));
+    app.get('/install', (_, res) => res.set('Cache-Control', 'no-store').sendFile('install.html', { root }));
+    app.get('/install.js', (_, res) => res.set('Cache-Control', 'no-store').sendFile('install.js', { root }));
     for (const file of ['terminal.svg', 'terminal.webmanifest'])
         app.get('/' + file, (_, res) => res.sendFile(file, { root }));
     app.get('/patrol-sw.js', (_, res) => res.set('Cache-Control', 'no-cache').sendFile('patrol-sw.js', { root }));

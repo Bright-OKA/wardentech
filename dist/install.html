@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WardenTech | Set up a Z92</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f6fa;color:#12314a;font:16px/1.45 Arial,sans-serif}
+header{background:#0a2d49;color:white;padding:18px 5%;font-size:20px;font-weight:bold;border-bottom:4px solid #1eb6a4}
+main{max-width:480px;margin:auto;padding:22px 16px}h1{margin:0;font-size:26px}p{margin:8px 0 16px}
+section,form{background:white;padding:18px;border-radius:12px;border:1px solid #ccdce8;margin:14px 0}
+button,a,input{display:block;width:100%;padding:14px 10px;border:0;border-radius:8px;font:bold 16px Arial;text-align:center}
+button,a{color:white;background:#0763ad;text-decoration:none;margin-top:12px;cursor:pointer}
+input{border:1px solid #7890a2;margin-top:6px;text-transform:uppercase;font:20px monospace;letter-spacing:1px}
+button:disabled{background:#657b8d}small{display:block;margin:4px 0;color:#45627b}label{font-weight:bold}
+#close{background:#e2eef8;color:#104e80}#notice{color:#933216;font-weight:bold}
+[hidden]{display:none!important}
+</style>
+<script defer src="/install.js"></script>
+</head>
+<body>
+<header>WardenTech</header>
+<main>
+<h1>Set up a Z92</h1>
+<p>Keep NEXT Biometrics Demo 1.3.0.0 installed and closed. Use the same build as the tested Z92.</p>
+<div id="notice" role="status" aria-live="polite">Checking download access…</div>
+<form id="access" method="post" action="/api/v1/install/redeem" hidden>
+<label for="code">One-time installation code</label>
+<input id="code" required maxlength="14" placeholder="XXXX XXXX XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false">
+<button id="submit">Get downloads</button>
+</form>
+<p id="help">On your computer, sign in as administrator. Open <b>Mobile POS</b> and select <b>Create installation code</b>. Enter that code here. Keep your admin password off the POS.</p>
+<div id="files" hidden>
+<section>
+<b>1. WardenTech Reader</b>
+<small>Fingerprint service · 21 KB</small>
+<a href="/api/v1/install/reader.apk" download="WardenTech-Reader.apk">Download Reader</a>
+<p>Open the download, tap Install, then Done. Reader has no launcher icon.</p>
+<b>2. WardenTech Trial 1.3</b>
+<small>Warden sign-in and citations · 5.9 MB</small>
+<a href="/api/v1/install/biometric-trial.apk" download="WardenTech-Biometric-Trial.apk">Download Trial</a>
+<p>Install the second file, then open WardenTech Trial and sign in with your warden password.</p>
+</section>
+<small id="expiry"></small>
+<button id="close">End download access</button>
+</div>
+<noscript>Enable JavaScript in Chrome and reload this page.</noscript>
+</main>
+</body>
+</html>

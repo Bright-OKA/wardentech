@@ -59,6 +59,13 @@ try{
   }
   assert.equal((await get('/android/WardenTech-Trial.apk')).status,404);
   console.log('Private installer access checks passed.');
+  const install=await get('/install');
+  assert.equal(install.status,200);
+  assert.match(install.headers.get('cache-control'),/no-store/);
+  assert.match(await install.text(),/script defer src="\/install.js"/);
+  assert.equal((await get('/install.js')).status,200);
+  assert.equal((await get('/api/v1/install/reader.apk')).status,401);
+  assert.equal((await get('/api/v1/install/biometric-trial.apk')).status,401);
   const index=await get('/');
   assert.equal(index.status,200);
   assert.match(index.headers.get('content-security-policy'),/frame-ancestors 'none'/);

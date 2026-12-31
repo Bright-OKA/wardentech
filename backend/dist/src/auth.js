@@ -12,7 +12,7 @@ import { payments, sandbox } from './payments.js';
 import { management, record } from './management.js';
 import { ticketRouter } from './tickets.js';
 import express from 'express';
-import { installers } from './installers.js';
+import { installers, installAccess } from './installers.js';
 import { randomBytes, createHash, scrypt, timingSafeEqual } from 'node:crypto';
 const random = () => randomBytes(32).toString('hex');
 const digest = (value) => createHash('sha256').update(value).digest('hex');
@@ -58,6 +58,7 @@ export function authRouter(db, origin, checkIns) {
     });
     router.use('/duty/profile', express.json({ limit: '76kb' }));
     router.use(express.json({ limit: '8kb' }));
+    router.use('/install', installAccess(db, secure));
     router.use('/sessions/fingerprint', readerLogin(db, async (req, res, tx, id) => {
         const member = await tx.membership.findUniqueOrThrow({ where: { id }, select: memberFields });
         // Bind biometric sessions to the original assignment even after sign-in.
