@@ -1,11 +1,12 @@
 import express from 'express';
 import { createHash, randomBytes } from 'node:crypto';
 import { record } from './management.js';
-// Each private download is pinned to the exact signed APK tested on the Z92.
+// Each private download is pinned to the exact signed APK for the Z92.
 const builds = [
     { path: 'warden-trial', name: 'WardenTech-Trial.apk', bytes: 6153560, digest: 'cc670ec1051e01112f7e39901248d935a426f6b3fa887db2eede1a1b504a11d8' },
     { path: 'reader', name: 'WardenTech-Reader.apk', bytes: 20883, digest: '63f6bae713ad473d9a213454f646dd822c6874e7d9b41b33739e8cc691dae992' },
-    { path: 'biometric-trial', name: 'WardenTech-Biometric-Trial.apk', bytes: 6161754, digest: '9e3e5df379ac28b935a3ae01be07ee6305b5413fcbe7eebf50df3f33980b05a7' }
+    { path: 'biometric-trial', name: 'WardenTech-Biometric-Trial.apk', bytes: 6161754, digest: '9e3e5df379ac28b935a3ae01be07ee6305b5413fcbe7eebf50df3f33980b05a7' },
+    { path: 'reader-v2', name: 'WardenTech-Reader-v2.apk', bytes: 24979, digest: 'feb27875021cf04ccc7a164708906bd193928ba0effb4b150bd8f6b6eb54fa53' }
 ];
 const mime = 'application/vnd.android.package-archive';
 const action = 'TRIAL_APK_PUBLISHED';
@@ -16,6 +17,9 @@ async function published(db, assemblyId, digest) {
         orderBy: { occurredAt: 'desc' }, select: { detail: true } });
     const id = row?.detail?.split(':')[1];
     return id && /^[1-9]\d{0,9}$/.test(id) ? Number(id) : null;
+}
+async function preferredReader(db, assemblyId) {
+    return await published(db, assemblyId, builds[3].digest) ? builds[3] : builds[1];
 }
 const windowMs = 10 * 60 * 1000;
 const scoped = (kind, value) => createHash('sha256').update('install:' + kind + ':' + value).digest('hex');
@@ -72,8 +76,8 @@ export function installAccess(db, secure) {
         res.clearCookie(cookieName, cookie).sendStatus(204);
     });
     router.get('/status', (_, res) => res.json({ remaining: Math.max(0, res.locals.install.expiresAt.getTime() - Date.now()) }));
-    for (const build of builds.slice(1)) {
-        router.get('/' + build.path + '.apk', async (_, res) => sendBuild(db, res, build, res.locals.install.assemblyId));
+    for (const build of builds.slice(1, 3)) {
+        router.get('/' + build.path + '.apk', async (_, res) => sendBuild(db, res, build.path === "reader" ? await preferredReader(db, res.locals.install.assemblyId) : build, res.locals.install.assemblyId));
     }
     router.use((_, res) => res.sendStatus(404));
     return router;
@@ -108,7 +112,7 @@ export function installers(db) {
             return res.sendStatus(403);
         const code = randomBytes(6).toString('hex');
         const ready = await db.$transaction(async (tx) => {
-            for (const build of builds.slice(1))
+            for (const build of [await preferredReader(tx, actor.assemblyId), builds[2]])
                 if (!await published(tx, actor.assemblyId, build.digest))
                     return false;
             await tx.session.create({ data: { membershipId: actor.membershipId, tokenHash: scoped('code', code), expiresAt: new Date(Date.now() + windowMs) } });

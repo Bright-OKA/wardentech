@@ -88,8 +88,11 @@ export function authRouter(db, origin, checkIns) {
         const stored = member?.user.credentialHash ?? '';
         const candidate = await hashPassword(password, stored.split('$')[1] || random());
         if ((process.env.RENDER_STAGE === '1' && password.length < loginMinimum(member?.role, origin, process.env)) || !member?.active || !member.user.active || (req.path !== '/sessions' && member.role !== 'WARDEN') || stored.length !== candidate.length ||
-            !timingSafeEqual(Buffer.from(candidate), Buffer.from(stored)))
+            !timingSafeEqual(Buffer.from(candidate), Buffer.from(stored))) {
+            if (member?.role === 'WARDEN' && member.active && member.user.active)
+                await record(db, { membershipId: member.id, assemblyId: member.assemblyId }, 'PASSWORD_DENIED', member.id);
             return res.sendStatus(401);
+        }
         const token = random();
         const previous = readCookie(req);
         const valid = await db.$transaction(async (tx) => {
@@ -100,6 +103,8 @@ export function authRouter(db, origin, checkIns) {
                 await tx.session.updateMany({ where: { tokenHash: digest(previous), revokedAt: null }, data: { revokedAt: new Date() } });
             await tx.session.create({ data: { membershipId: member.id, tokenHash: digest(token),
                     expiresAt: new Date(Date.now() + lifetime) } });
+            if (member.role === 'WARDEN')
+                await record(tx, { membershipId: member.id, assemblyId: member.assemblyId }, 'PASSWORD_LOGIN', member.id + '|' + (member.assignments[0]?.id ?? ''));
             return true;
         });
         if (!valid)
@@ -125,16 +130,21 @@ export function authRouter(db, origin, checkIns) {
         next();
     });
     router.get('/me', (_, res) => res.json(res.locals.profile));
-    router.post('/sessions/lock', async (_, res) => {
-        if (res.locals.profile.role !== 'WARDEN')
+    async function endSession(res, lock) {
+        const actor = res.locals.profile;
+        if (lock && actor.role !== 'WARDEN')
             return res.sendStatus(403);
-        await db.session.update({ where: { id: res.locals.sessionId }, data: { revokedAt: new Date() } });
+        await db.$transaction(async (tx) => {
+            const ended = await tx.session.updateMany({ where: { id: res.locals.sessionId, revokedAt: null }, data: { revokedAt: new Date() } });
+            if (ended.count && actor.role === 'WARDEN')
+                await record(tx, actor, lock ? 'POS_LOCK' : 'POS_LOGOUT', actor.membershipId + '|' + (actor.assignment?.id ?? ''));
+        });
+        if (!lock)
+            res.clearCookie(cookieName, cookie);
         res.sendStatus(204);
-    });
-    router.delete('/sessions/current', async (_, res) => {
-        await db.session.update({ where: { id: res.locals.sessionId }, data: { revokedAt: new Date() } });
-        res.clearCookie(cookieName, cookie).sendStatus(204);
-    });
+    }
+    router.post('/sessions/lock', (_, res) => endSession(res, true));
+    router.delete('/sessions/current', (_, res) => endSession(res, false));
     router.use('/biometrics', biometrics(db, hashPassword));
     router.use(duty(db, hashPassword, wardenMinimum(origin, process.env)));
     router.use(patrol(db));

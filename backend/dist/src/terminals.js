@@ -7,7 +7,7 @@ export function terminals(db, seen = new Map()) {
     // A heartbeat identifies an authenticated assignment, not a physical hardware identifier.
     function prune() {
         for (const [id, t] of seen)
-            if (Date.now() - t.seen > 300000)
+            if (Date.now() - t.seen > 86400000)
                 seen.delete(id);
     }
     router.post('/heartbeat', (req, res) => {
@@ -45,6 +45,45 @@ export function terminals(db, seen = new Map()) {
                 id: true, deviceId: true, membershipId: true, zoneId: true, shifts: { where: { endedAt: null }, select: { startedAt: true, points: { where: { recordedAt: { gt: new Date(Date.now() - 300000) } }, orderBy: { recordedAt: "desc" }, take: 1, select: { recordedAt: true, accuracy: true, zoneStatus: true } } } }
             } });
         res.json({ at: Date.now(), assignments: assignments.map(a => ({ ...a, seen: null, ...seen.get(a.id) })) });
+    });
+    router.get('/security', async (_, res) => {
+        const { assemblyId } = res.locals.profile;
+        const at = Date.now();
+        const actions = ['PASSWORD_LOGIN', 'PASSWORD_DENIED', 'POS_LOCK', 'POS_LOGOUT', 'BIO_LOGIN', 'BIO_MISMATCH', 'BIO_DENIED', 'POS_SIGNOUT_ALL', 'BIO_REVOKE', 'BIO_APPROVE'];
+        const where = { assemblyId, action: { in: actions }, occurredAt: { gte: new Date(at - 86400000) } };
+        const grouped = db.auditEvent.groupBy({ by: ['action'], where, _count: { _all: true } });
+        const [totals, events] = await db.$transaction([
+            grouped,
+            db.auditEvent.findMany({ where, orderBy: [{ occurredAt: 'desc' }, { id: 'desc' }], take: 100, select: { action: true, detail: true, occurredAt: true } })
+        ], { isolationLevel: 'RepeatableRead' });
+        const rows = events.map(({ detail, action, occurredAt }) => {
+            const [member, assignment] = (detail ?? '').split('|');
+            return { member, assignment: ['BIO_APPROVE', 'BIO_REVOKE'].includes(action) ? '' : assignment, action, occurredAt };
+        });
+        const members = await db.membership.findMany({ where: { assemblyId, role: 'WARDEN', id: { in: rows.map(r => r.member).filter(uuid) } }, select: { id: true, user: { select: { login: true } } } });
+        const assignments = await db.assignment.findMany({ where: { assemblyId, id: { in: rows.map(r => r.assignment).filter(uuid) } }, select: { id: true, membershipId: true, device: { select: { serial: true } } } });
+        res.json({ at, counts: Object.fromEntries(totals.map(t => [t.action, t._count._all])), items: rows.map(r => ({
+                action: r.action, occurredAt: r.occurredAt, login: members.find(m => m.id === r.member)?.user.login,
+                serial: assignments.find(a => a.id === r.assignment && a.membershipId === r.member)?.device.serial
+            })) });
+    });
+    router.post('/signout', async (req, res) => {
+        const actor = res.locals.profile;
+        const { deviceId, assignmentId, membershipId } = req.body ?? {};
+        if (![deviceId, assignmentId, membershipId].every(uuid))
+            return res.sendStatus(422);
+        const ok = await db.$transaction(async (tx) => {
+            const current = await tx.assignment.findFirst({ where: { assemblyId: actor.assemblyId, id: assignmentId, deviceId, membershipId, endedAt: null, membership: { role: 'WARDEN' } } });
+            if (!current)
+                return false;
+            const now = new Date();
+            await tx.session.updateMany({ where: { membershipId, revokedAt: null, expiresAt: { gt: now } }, data: { revokedAt: now } });
+            await record(tx, actor, 'POS_SIGNOUT_ALL', membershipId + '|' + assignmentId);
+            return true;
+        }, { isolationLevel: 'Serializable' });
+        if (ok)
+            seen.delete(assignmentId);
+        res.sendStatus(ok ? 204 : 409);
     });
     router.get('/:id', async (req, res) => {
         const { assemblyId } = res.locals.profile;

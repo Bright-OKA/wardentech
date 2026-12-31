@@ -1,7 +1,7 @@
 import { createHash, createPublicKey, randomBytes, verify, timingSafeEqual } from 'node:crypto';
 import express from 'express';
 import { record } from './management.js';
-export const bioActions = ['BIO_OPEN', 'BIO_PAUSE', 'BIO_INVITE', 'BIO_REVOKE', 'BIO_PAIR', 'BIO_APPROVE', 'BIO_LOGIN', 'BIO_DENIED'];
+export const bioActions = ['BIO_OPEN', 'BIO_PAUSE', 'BIO_INVITE', 'BIO_REVOKE', 'BIO_PAIR', 'BIO_APPROVE', 'BIO_LOGIN', 'BIO_DENIED', 'BIO_MISMATCH'];
 const orderBy = [{ occurredAt: 'desc' }, { id: 'desc' }];
 export async function gate(tx, assemblyId) {
     await tx.$queryRaw `SELECT 1 FROM pg_advisory_xact_lock(hashtext(${'bio:' + assemblyId}))`;
@@ -135,7 +135,8 @@ export function readerLogin(db, session) {
         if (!c || c.session)
             return res.sendStatus(401);
         const [assemblyCode, login] = JSON.parse(c.account);
-        const key = proof(req.body, 'login');
+        const loginKey = proof(req.body, 'login');
+        const key = loginKey ?? proof(req.body, 'mismatch');
         if (!key)
             return res.sendStatus(401);
         const ok = await db.$transaction(async (tx) => {
@@ -146,13 +147,17 @@ export function readerLogin(db, session) {
             await gate(tx, m.assemblyId);
             const s = await readerState(tx, m.assemblyId, m.id);
             const actor = { membershipId: m.id, assemblyId: m.assemblyId };
-            if (!s.enabled || s.keyHash !== key) {
-                if (s.keyHash === key)
-                    await record(tx, actor, 'BIO_DENIED', m.id);
+            if (!loginKey || !s.enabled || s.keyHash !== key) {
+                const prior = s.keyHash === key ? s.assignment : (await tx.auditEvent.findFirst({
+                    where: { assemblyId: m.assemblyId, membershipId: m.id, action: 'BIO_PAIR', detail: { endsWith: '|' + key } },
+                    orderBy, select: { detail: true }
+                }))?.detail?.split('|')[2];
+                if (prior)
+                    await record(tx, actor, loginKey ? 'BIO_DENIED' : 'BIO_MISMATCH', m.id + '|' + prior);
                 return false;
             }
             await session(req, res, tx, m.id);
-            await record(tx, actor, 'BIO_LOGIN', m.id);
+            await record(tx, actor, 'BIO_LOGIN', m.id + '|' + s.assignment);
             return true;
         }, { isolationLevel: 'Serializable' });
         if (!ok)
