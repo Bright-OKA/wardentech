@@ -1,3 +1,4 @@
+import { biometrics } from './biometrics.js';
 import { terminals } from './terminals.js';
 import { parking } from './parking.js';
 import { patrol } from './patrol.js';
@@ -110,10 +111,17 @@ export function authRouter(db, origin, checkIns) {
         next();
     });
     router.get('/me', (_, res) => res.json(res.locals.profile));
+    router.post('/sessions/lock', async (_, res) => {
+        if (res.locals.profile.role !== 'WARDEN')
+            return res.sendStatus(403);
+        await db.session.update({ where: { id: res.locals.sessionId }, data: { revokedAt: new Date() } });
+        res.sendStatus(204);
+    });
     router.delete('/sessions/current', async (_, res) => {
         await db.session.update({ where: { id: res.locals.sessionId }, data: { revokedAt: new Date() } });
         res.clearCookie(cookieName, cookie).sendStatus(204);
     });
+    router.use('/biometrics', biometrics(db));
     router.use(duty(db, hashPassword, wardenMinimum(origin, process.env)));
     router.use(patrol(db));
     router.use('/terminals', terminals(db, checkIns));
